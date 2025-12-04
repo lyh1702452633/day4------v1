@@ -14,7 +14,4 @@ def inject_settings():
 def index():
     return render_template('index.html')
 
-@bp.route('/daily')
-@login_required
-def daily():
-    return render_template('daily.html')
+

@@ -1,5 +1,60 @@
 {% extends 'base_layout.html' %}
 
 {% block content %}
-<!-- 首页内容已清空 -->
+<div class="layui-row layui-col-space15">
+  <div class="layui-col-md12">
+    <div class="layui-card">
+      <div class="layui-card-header">
+        <span>实时舆情监测 - {{ keyword }}</span>
+        <form action="{{ url_for('main.index') }}" method="get" style="float: right; margin-top: 5px;">
+            <div class="layui-input-inline">
+                <input type="text" name="keyword" value="{{ keyword }}" placeholder="输入关键词..." class="layui-input" style="height: 30px; line-height: 30px;">
+            </div>
+            <button class="layui-btn layui-btn-sm layui-btn-normal" type="submit">搜索</button>
+        </form>
+      </div>
+      <div class="layui-card-body">
+        <table class="layui-table" lay-skin="line">
+          <colgroup>
+            <col width="60">
+            <col>
+            <col width="150">
+            <col width="100">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>序号</th>
+              <th>标题 / 摘要</th>
+              <th>来源</th>
+              <th>操作</th>
+            </tr> 
+          </thead>
+          <tbody>
+            {% if news_list %}
+              {% for news in news_list %}
+              <tr>
+                <td>{{ loop.index }}</td>
+                <td>
+                    <a href="{{ news.original_url }}" target="_blank" style="font-weight: bold; font-size: 15px; color: #333;">{{ news.title }}</a>
+                    <p style="color: #999; font-size: 12px; margin-top: 5px;">{{ news.summary }}</p>
+                </td>
+                <td>
+                    <span class="layui-badge layui-bg-blue">{{ news.source }}</span>
+                </td>
+                <td>
+                  <a href="{{ news.original_url }}" target="_blank" class="layui-btn layui-btn-xs layui-btn-primary">查看</a>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                  <td colspan="4" style="text-align: center; color: #999;">暂无相关数据</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}

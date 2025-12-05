@@ -1,0 +1,41 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">{{ '编辑' if engine else '新增' }} AI引擎</div>
+  <div class="layui-card-body">
+    <form class="layui-form" method="post">
+      <div class="layui-form-item">
+        <label class="layui-form-label">服务商名称</label>
+        <div class="layui-input-block">
+          <input type="text" name="provider" required lay-verify="required" placeholder="如: OpenAI, DeepSeek, 阿里通义千问" autocomplete="off" class="layui-input" value="{{ engine.provider if engine else '' }}">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">API URL</label>
+        <div class="layui-input-block">
+          <input type="text" name="api_url" required lay-verify="required|url" placeholder="如: https://api.openai.com/v1/chat/completions" autocomplete="off" class="layui-input" value="{{ engine.api_url if engine else '' }}">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">API Key</label>
+        <div class="layui-input-block">
+          <input type="password" name="api_key" required lay-verify="required" placeholder="请输入API Key" autocomplete="off" class="layui-input" value="{{ engine.api_key if engine else '' }}">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">模型名称</label>
+        <div class="layui-input-block">
+          <input type="text" name="model_name" required lay-verify="required" placeholder="如: gpt-4, qwen-turbo" autocomplete="off" class="layui-input" value="{{ engine.model_name if engine else '' }}">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="layui-btn" lay-submit lay-filter="formDemo">保存</button>
+          <a href="{{ url_for('admin.ai_engine_index') }}" class="layui-btn layui-btn-primary">返回</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

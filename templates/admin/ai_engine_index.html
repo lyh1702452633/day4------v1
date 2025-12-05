@@ -1,0 +1,56 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">AI引擎管理</div>
+  <div class="layui-card-body">
+    <div style="padding-bottom: 10px;">
+      <a href="{{ url_for('admin.ai_engine_add') }}" class="layui-btn layui-btn-normal">
+        <i class="layui-icon layui-icon-add-1"></i> 新增引擎
+      </a>
+    </div>
+
+    <div class="layui-row layui-col-space15">
+      {% for engine in engines %}
+      <div class="layui-col-md3 layui-col-sm6">
+        <div class="layui-card" style="border: 1px solid #eee; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+            <div class="layui-card-header" style="background-color: #f8f9fa; font-weight: bold;">
+                {{ engine.model_name }}
+            </div>
+            <div class="layui-card-body">
+                <p><strong>服务商:</strong> {{ engine.provider }}</p>
+                <p><strong>API URL:</strong> <span title="{{ engine.api_url }}">{{ engine.api_url[:30] }}{% if engine.api_url|length > 30 %}...{% endif %}</span></p>
+                <p style="color: #999; font-size: 12px; margin-top: 10px;">
+                    更新时间: {{ engine.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                </p>
+                <hr>
+                <div style="text-align: right;">
+                    <a href="{{ url_for('admin.ai_engine_chat', id=engine.id) }}" class="layui-btn layui-btn-sm layui-btn-normal">对话测试</a>
+                    <a href="{{ url_for('admin.ai_engine_edit', id=engine.id) }}" class="layui-btn layui-btn-sm layui-btn-warm">编辑</a>
+                    <button class="layui-btn layui-btn-sm layui-btn-danger" onclick="delEngine({{ engine.id }})">删除</button>
+                </div>
+            </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="layui-col-md12">
+          <div class="layui-elem-quote">暂无AI引擎，请点击上方按钮添加。</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+function delEngine(id) {
+    layer.confirm('确定要删除该AI引擎配置吗？', function(index){
+        var form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{{ url_for('admin.ai_engine_delete', id=0) }}".replace('0', id);
+        document.body.appendChild(form);
+        form.submit();
+        layer.close(index);
+    });
+}
+</script>
+{% endblock %}

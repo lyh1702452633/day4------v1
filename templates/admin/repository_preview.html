@@ -1,0 +1,36 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}数据预览 - {{ site_name }}{% endblock %}
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">
+    <span class="layui-breadcrumb">
+      <a href="{{ url_for('admin.repository_index') }}">数据仓库</a>
+      <a><cite>数据预览</cite></a>
+    </span>
+  </div>
+  <div class="layui-card-body">
+    {% if policy %}
+      <fieldset class="layui-elem-field layui-field-title">
+        <legend>{{ policy.title }}</legend>
+      </fieldset>
+      <div style="padding: 15px; background-color: #f2f2f2;">
+        <div class="layui-card">
+            <div class="layui-card-body" style="min-height: 300px; line-height: 1.8;">
+                {{ policy.content | safe }}
+            </div>
+        </div>
+      </div>
+      <div style="margin-top: 15px;">
+        <p><strong>来源站点:</strong> {{ item.source }}</p>
+        <p><strong>采集时间:</strong> {{ policy.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        <p><strong>原始链接:</strong> <a href="{{ item.original_url }}" target="_blank">{{ item.original_url }}</a></p>
+      </div>
+    {% else %}
+      <div class="layui-elem-quote layui-quote-nm" style="color: #FF5722;">
+        该数据尚未进行深度采集，或者采集未成功入库。<br>
+        请在数据仓库列表中选择该数据并点击“批量详细采集”。
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

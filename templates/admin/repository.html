@@ -1,0 +1,127 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}数据仓库管理 - {{ site_name }}{% endblock %}
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">数据仓库管理</div>
+  <div class="layui-card-body">
+    <form class="layui-form" method="get" action="{{ url_for('admin.repository_index') }}" style="margin-bottom: 12px; display:flex; gap:8px;">
+      <div style="flex:1;">
+        <input type="text" name="q" value="{{ q }}" placeholder="按标题或关键词搜索" autocomplete="off" class="layui-input" />
+      </div>
+      <button class="layui-btn" lay-submit>搜索</button>
+      <a href="{{ url_for('admin.repository_index') }}" class="layui-btn layui-btn-primary">重置</a>
+      <button type="button" class="layui-btn layui-btn-normal" id="btn-deep-collect">批量详细采集</button>
+    </form>
+
+    <table class="layui-table">
+      <thead>
+        <tr>
+          <th width="40"><input type="checkbox" lay-skin="primary" lay-filter="checkAll"></th>
+          <th>ID</th>
+          <th>关键词</th>
+          <th>标题</th>
+          <th>来源</th>
+          <th>已深度</th>
+          <th>已入库</th>
+          <th>创建时间</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td><input type="checkbox" name="item_id" value="{{ it.id }}" lay-skin="primary"></td>
+          <td>{{ it.id }}</td>
+          <td>{{ it.keyword }}</td>
+          <td><a href="{{ it.original_url }}" target="_blank">{{ it.title }}</a></td>
+          <td>{{ it.source }}</td>
+          <td>{{ '是' if it.policy else '否' }}</td>
+          <td>{{ '是' if it.stored else '否' }}</td>
+          <td>{{ it.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <a class="layui-btn layui-btn-normal layui-btn-xs" href="{{ url_for('admin.repository_preview', id=it.id) }}" target="_blank">预览</a>
+            <a class="layui-btn layui-btn-xs" href="{{ url_for('admin.repository_edit', id=it.id) }}">编辑</a>
+            <button class="layui-btn layui-btn-danger layui-btn-xs" data-action="delete" data-id="{{ it.id }}">删除</button>
+            <button class="layui-btn layui-btn-primary layui-btn-xs" data-action="analyze" data-id="{{ it.id }}">AI解析（预留）</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function(){
+  function init(){
+    layui.use(['layer', 'form'], function(){
+      var $ = layui.$; var layer = layui.layer; var form = layui.form;
+
+      // 全选
+      form.on('checkbox(checkAll)', function(data){
+        $('input[name="item_id"]').prop('checked', data.elem.checked);
+        form.render('checkbox');
+      });
+
+      // 批量详细采集
+      $('#btn-deep-collect').on('click', function(){
+        var ids = [];
+        $('input[name="item_id"]:checked').each(function(){
+          ids.push($(this).val());
+        });
+        if(ids.length === 0){
+          layer.msg('请先选择数据');
+          return;
+        }
+        layer.confirm('确定对选中的 ' + ids.length + ' 条数据进行详细采集？', function(index){
+          layer.close(index);
+          var loading = layer.load(1);
+          $.ajax({
+            url: '{{ url_for("admin.repository_deep_collect") }}',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ids: ids}),
+            success: function(res){
+              layer.close(loading);
+              if(res.code === 0){
+                var msg = '成功: ' + res.success + ', 失败: ' + res.failed;
+                if(res.errors && res.errors.length > 0){
+                    msg += '<br>错误信息:<br>' + res.errors.join('<br>');
+                }
+                layer.alert(msg, {icon: 1, area: ['500px', '300px']}, function(i){
+                  layer.close(i);
+                  location.reload();
+                });
+              } else {
+                layer.alert(res.message, {icon: 2});
+              }
+            },
+            error: function(){
+              layer.close(loading);
+              layer.msg('请求失败');
+            }
+          });
+        });
+      });
+
+      $(document).on('click', 'button[data-action="delete"]', function(){
+        var id = $(this).data('id');
+        layer.confirm('确认删除该数据？', function(index){
+          $.post("{{ url_for('admin.repository_delete', id=0) }}".replace('0', id), {}, function(r){
+            if (r.ok){ location.reload(); } else { layer.msg('删除失败'); }
+          });
+          layer.close(index);
+        });
+      });
+      $(document).on('click', 'button[data-action="analyze"]', function(){
+        var id = $(this).data('id');
+        $.post("{{ url_for('admin.repository_analyze', id=0) }}".replace('0', id), {}, function(r){
+          layer.msg(r.message || '功能待实现');
+        });
+      });
+    });
+  }
+  if (window.layui){ init(); } else { window.addEventListener('load', init); }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,192 @@
+﻿{% extends "admin/base_admin.html" %}
+{% block title %}数据采集管理 - {{ site_name }}{% endblock %}
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">数据采集管理</div>
+  <div class="layui-card-body">
+    <div class="layui-form" id="collect-form">
+      <div class="layui-form-item">
+        <div class="layui-inline">
+          <label class="layui-form-label">关键词</label>
+          <div class="layui-input-inline" style="width: 200px;">
+            <input type="text" id="keyword" placeholder="请输入采集关键词..." autocomplete="off" class="layui-input" />
+          </div>
+        </div>
+        <div class="layui-inline">
+          <label class="layui-form-label">数量</label>
+          <div class="layui-input-inline" style="width: 80px;">
+            <input type="number" id="count" value="20" min="1" max="100" class="layui-input" />
+          </div>
+        </div>
+        <div class="layui-inline">
+          <label class="layui-form-label">来源</label>
+          <div class="layui-input-inline" style="width: 120px;">
+            <select id="source" lay-filter="source">
+              <option value="all">全部</option>
+              <option value="baidu">百度资讯</option>
+              <option value="xinhua">新华网</option>
+              <option value="bing">Bing News</option>
+            </select>
+          </div>
+        </div>
+        <div class="layui-inline">
+          <button class="layui-btn layui-btn-normal" id="start-btn">开始采集</button>
+        </div>
+      </div>
+    </div>
+    <div id="progress-area" style="display:none; margin-top: 10px;">
+      <div class="layui-progress" lay-filter="progress-bar" lay-showPercent="true" style="width: 60%;">
+        <div class="layui-progress-bar" lay-percent="0%" id="progress-bar"></div>
+      </div>
+      <div id="progress-text" style="margin-top:8px; color:#666;">准备开始</div>
+    </div>
+    <div style="margin-top: 15px; display:none;" id="save-area">
+      <button class="layui-btn layui-btn-primary" id="save-selected">保存选中</button>
+    </div>
+    <div class="layui-row layui-col-space15" id="results-area" style="margin-top: 15px;"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function init(){
+    layui.use(['layer','element','form'], function(){
+      var $ = layui.$;
+      var layer = layui.layer;
+      var element = layui.element;
+      var form = layui.form;
+      var jobId = null;
+      var results = [];
+
+      // Restore state from localStorage
+      if(localStorage.getItem('collect_keyword')) $('#keyword').val(localStorage.getItem('collect_keyword'));
+      if(localStorage.getItem('collect_count')) $('#count').val(localStorage.getItem('collect_count'));
+      if(localStorage.getItem('collect_source')) $('#source').val(localStorage.getItem('collect_source'));
+      form.render();
+
+      // Restore active job
+      var savedJobId = localStorage.getItem('collect_job_id');
+      if (savedJobId) {
+          jobId = savedJobId;
+          $('#progress-area').show();
+          pollStatus();
+      }
+
+      // Listeners for saving state
+      $('#keyword').on('input', function(){ localStorage.setItem('collect_keyword', $(this).val()); });
+      $('#count').on('input', function(){ localStorage.setItem('collect_count', $(this).val()); });
+      form.on('select(source)', function(data){
+          localStorage.setItem('collect_source', data.value);
+      });
+
+  function renderResults(){
+    var html = '';
+    if (results.length === 0) {
+        html = '<div class="layui-col-md12"><div class="layui-elem-quote">暂无采集结果，请尝试更换关键词或来源</div></div>';
+    } else {
+        results.forEach(function(item, idx){
+          var deepStatus = item.deep_collected ? '<span class="layui-badge layui-bg-green">已深度采集</span>' : '<span class="layui-badge">未深度采集</span>';
+          var savedStatus = item.stored ? '<span class="layui-badge layui-bg-blue" style="margin-left:8px;">已入库</span>' : '';
+          var cover = item.cover ? item.cover : '';
+          html += '\n      <div class="layui-col-md3">\n        <div class="layui-card">\n          <div class="layui-card-body">\n            <div style="height:140px; background:#fafafa; display:flex; align-items:center; justify-content:center;">\n              ' + (cover ? ('<a href="'+ (item.original_url||'#') +'" target="_blank"><img src="'+ cover +'" style="max-height:130px; max-width:100%;" /></a>') : '<a href="'+ (item.original_url||'#') +'" target="_blank" style="color:#999;">无封面</a>') + '\n            </div>\n            <div style="margin-top:10px; font-weight:bold;">' + (item.title||'无标题') + '</div>\n            <div style="margin-top:5px; color:#999;">来源：' + (item.source||'未知') + '</div>\n            <div style="margin-top:10px;">' + deepStatus + savedStatus + '</div>\n            <div style="margin-top:10px; display:flex; gap:8px; align-items:center;">\n              <button class="layui-btn layui-btn-sm" data-action="deep" data-index="'+idx+'">深度采集</button>\n              <button class="layui-btn layui-btn-sm layui-btn-primary" data-action="save" data-index="'+idx+'" ' + (item.stored ? 'disabled' : '') + '>' + (item.stored ? '已保存' : '保存') + '</button>\n              <input type="checkbox" lay-skin="primary" data-index="'+idx+'" class="select-item" title="选择" />\n            </div>\n          </div>\n        </div>\n      </div>';
+        });
+    }
+    $('#results-area').html(html);
+    form.render('checkbox'); // Re-render checkboxes
+    $('#save-area').toggle(results.length > 0);
+  }
+
+  $('#start-btn').on('click', function(){
+      var kw = $('#keyword').val().trim();
+      var cnt = $('#count').val();
+      var src = $('#source').val();
+      if (!kw){ layer.msg('请输入关键词'); return; }
+      
+      // Save state
+      localStorage.setItem('collect_keyword', kw);
+      localStorage.setItem('collect_count', cnt);
+      localStorage.setItem('collect_source', src);
+      
+      $('#progress-area').show();
+      $('#results-area').empty();
+      results = [];
+      $.post('/admin/collect/start', {keyword: kw, count: cnt, source: src}, function(resp){
+        jobId = resp.job_id;
+        localStorage.setItem('collect_job_id', jobId);
+        pollStatus();
+      });
+    });
+
+  function pollStatus(){
+    if (!jobId) return;
+    var timer = setInterval(function(){
+      $.get('/admin/collect/status/' + jobId, function(s){
+        element.progress('progress-bar', s.progress + '%');
+        $('#progress-bar').attr('lay-percent', s.progress + '%');
+        $('#progress-text').text(s.message);
+        if (s.done){
+          clearInterval(timer);
+          $.get('/admin/collect/results/' + jobId, function(r){
+            results = r.results || [];
+            renderResults();
+          });
+        }
+      });
+    }, 1000);
+  }
+
+  $('#results-area').on('click', 'button[data-action="deep"]', function(){
+      var idx = $(this).data('index');
+      if (!jobId) return;
+      var btn = $(this);
+      btn.attr('disabled', true).text('采集中...');
+      $.post('/admin/collect/deep', {job_id: jobId, index: idx}, function(resp){
+        if (resp.ok){
+          results[idx].deep_collected = true;
+          renderResults();
+        } else {
+          layer.msg('深度采集失败');
+        }
+      }).always(function(){ btn.attr('disabled', false).text('深度采集'); });
+  });
+
+  $('#results-area').on('click', 'button[data-action="save"]', function(){
+      var idx = $(this).data('index');
+      if (!jobId) return;
+      var btn = $(this);
+      btn.attr('disabled', true).text('保存中...');
+      $.post('/admin/collect/save_one', {job_id: jobId, index: idx}, function(resp){
+        if (resp.ok){
+          results[idx].stored = true;
+          renderResults();
+        } else {
+          layer.msg('保存失败');
+        }
+      }).always(function(){ /* 状态由 renderResults 决定 */ });
+    });
+
+  $('#save-selected').on('click', function(){
+      if (!jobId) return;
+      var indices = [];
+      $('.select-item:checked').each(function(){ indices.push($(this).data('index')); });
+      if (indices.length === 0){ layer.msg('请至少选择一条'); return; }
+      $.ajax({
+        url: '/admin/collect/save',
+        method: 'POST',
+        data: { job_id: jobId, 'indices[]': indices },
+        traditional: true,
+        success: function(r){
+          layer.msg('已保存 ' + r.saved + ' 条');
+        }
+      });
+    });
+    });
+  }
+  if (window.layui){
+    init();
+  } else {
+    window.addEventListener('load', init);
+  }
+})();
+</script>
+{% endblock %}

@@ -12,8 +12,6 @@ class BaiduCrawler:
             "Accept-Language": "zh-CN,zh;q=0.9",
             "Cache-Control": "no-cache",
             "Connection": "keep-alive",
-            # 更新 Cookie 以避免被识别为机器人
-            "Cookie": "BIDUPSID=D48AC21A701043225723F7B0416A45A5; PSTM=1749868400; BAIDUID=D48AC21A70104322974B66FAE2F73383:FG=1; BD_UPN=12314753; H_PS_PSSID=60272_63144_66104_66109_66213; BD_CK_SAM=1; PSINO=6; H_WISE_SIDS=60272_63144_66104_66109_66213;",
             "Host": "www.baidu.com",
             "Pragma": "no-cache",
             "Sec-Ch-Ua": "\"Not)A;Brand\";v=\"24\", \"Chromium\";v=\"116\"",
@@ -26,6 +24,19 @@ class BaiduCrawler:
             "Upgrade-Insecure-Requests": "1",
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.5845.97 Safari/537.36"
         }
+        self.user_agents = [
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_5_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Edg/120.0.0.0"
+        ]
+
+    def make_headers(self):
+        h = dict(self.headers)
+        h.pop("Cookie", None)
+        h["User-Agent"] = random.choice(self.user_agents)
+        h["Referer"] = "https://www.baidu.com/"
+        return h
 
     def fetch_data(self, keyword, max_count=30):
         all_results = []
@@ -47,13 +58,16 @@ class BaiduCrawler:
             
             try:
                 response = requests.get(
-                    self.base_url, 
-                    headers=self.headers, 
+                    self.base_url,
+                    headers=self.make_headers(),
                     params=params,
                     timeout=10
                 )
                 
                 if response.status_code == 200:
+                    # 命中验证码页，直接返回已有结果，让上层兜底或终止
+                    if "wappass.baidu.com" in (response.url or ""):
+                        break
                     # 调试：保存HTML到文件以分析结构
                     # with open(f"debug_baidu_{page}.html", "w", encoding="utf-8") as f:
                     #     f.write(response.text)
@@ -172,6 +186,127 @@ class BaiduCrawler:
                 continue
                 
         return results
+
+class XinhuaCrawler:
+    def __init__(self):
+        self.base_url = "https://sc.news.cn/scyw.htm"
+        self.headers = {
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+            "Accept-Encoding": "gzip, deflate",
+            "Accept-Language": "zh-CN,zh;q=0.9",
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "Pragma": "no-cache",
+            "Sec-Ch-Ua": "\"Not)A;Brand\";v=\"24\", \"Chromium\";v=\"116\"",
+            "Sec-Ch-Ua-Mobile": "?0",
+            "Sec-Ch-Ua-Platform": "\"Windows\"",
+            "Sec-Fetch-Dest": "document",
+            "Sec-Fetch-Mode": "navigate",
+            "Sec-Fetch-Site": "none",
+            "Sec-Fetch-User": "?1",
+            "Upgrade-Insecure-Requests": "1",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.5845.97 Safari/537.36"
+        }
+        self.user_agents = [
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 13_5_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Edg/120.0.0.0"
+        ]
+
+    def make_headers(self):
+        h = dict(self.headers)
+        h["User-Agent"] = random.choice(self.user_agents)
+        return h
+
+    def fetch_news(self, keyword, max_count=30):
+        results = []
+        try:
+            headers = self.make_headers()
+            headers["Host"] = "sc.news.cn"
+            headers["Referer"] = "https://sc.news.cn/"
+            
+            r = requests.get(self.base_url, headers=headers, timeout=10)
+            if r.status_code != 200:
+                return []
+            soup = BeautifulSoup(r.text, 'html.parser')
+            items = soup.select('div#showData0 a, div#showData1 a, div#showData2 a, ul a, .dataList a')
+            for a in items:
+                try:
+                    title = a.get_text(strip=True)
+                    href = a.get('href', '')
+                    if not title or not href:
+                        continue
+                    if href.startswith('/'):
+                        href = 'https://sc.news.cn' + href
+                    parent = a.parent
+                    img_el = parent.select_one('img') if parent else None
+                    cover = img_el.get('src', '') if img_el else ''
+                    desc_el = parent.select_one('p') if parent else None
+                    summary = desc_el.get_text(strip=True) if desc_el else ''
+                    if keyword and (keyword not in title) and (keyword not in summary):
+                        continue
+                    results.append({
+                        "title": title,
+                        "summary": summary or "无概要",
+                        "cover": cover,
+                        "original_url": href,
+                        "source": "新华网四川频道"
+                    })
+                    if len(results) >= max_count:
+                        break
+                except Exception:
+                    continue
+        except Exception:
+            return []
+        return results
+
+    def fetch_bing_news(self, keyword, max_count=30):
+        base_url = "https://www.bing.com/news/search"
+        headers = self.make_headers()
+        headers["Host"] = "www.bing.com"
+        headers["Referer"] = "https://www.bing.com/"
+        params = {"q": keyword, "setlang": "zh-cn"}
+        all_results = []
+        try:
+            r = requests.get(base_url, headers=headers, params=params, timeout=10)
+            if r.status_code != 200:
+                return []
+            soup = BeautifulSoup(r.text, 'html.parser')
+            items = soup.select('div.news-card, div.newsitem, div.t_s, div.news')
+            if not items:
+                # Try updated selectors for Bing
+                items = soup.select('.news-card, .card-with-cluster')
+            
+            for it in items:
+                try:
+                    a = it.select_one('a.title') or it.select_one('a')
+                    if not a:
+                        continue
+                    title = a.get_text(strip=True)
+                    href = a.get('href', '')
+                    if not title:
+                        continue
+                    src_el = it.select_one('.source') or it.select_one('.src')
+                    source = src_el.get_text(strip=True) if src_el else "Bing News"
+                    img_el = it.select_one('img')
+                    cover = img_el.get('src', '') if img_el else ''
+                    desc_el = it.select_one('.snippet') or it.select_one('.caption') or it.select_one('.description')
+                    summary = desc_el.get_text(strip=True) if desc_el else "无概要"
+                    all_results.append({
+                        "title": title,
+                        "summary": summary,
+                        "cover": cover,
+                        "original_url": href,
+                        "source": source
+                    })
+                    if len(all_results) >= max_count:
+                        break
+                except Exception:
+                    continue
+        except Exception:
+            return []
+        return all_results
 
 if __name__ == "__main__":
     # 测试代码

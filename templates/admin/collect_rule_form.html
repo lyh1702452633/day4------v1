@@ -1,0 +1,53 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">{{ '编辑规则' if rule else '新增规则' }}</div>
+  <div class="layui-card-body">
+    <form class="layui-form" method="post">
+      <div class="layui-form-item">
+        <label class="layui-form-label">站点名称</label>
+        <div class="layui-input-block">
+          <input type="text" name="site_name" placeholder="请输入站点名称" autocomplete="off" class="layui-input" value="{{ rule.site_name if rule else '' }}">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">域名/标识</label>
+        <div class="layui-input-block">
+          <input type="text" name="site_identifier" required lay-verify="required" placeholder="请输入域名或唯一标识" autocomplete="off" class="layui-input" value="{{ rule.site_identifier if rule else '' }}">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">标题XPath</label>
+        <div class="layui-input-block">
+          <input type="text" name="title_xpath" placeholder="请输入标题XPath" autocomplete="off" class="layui-input" value="{{ rule.title_xpath if rule else '' }}">
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">内容XPath</label>
+        <div class="layui-input-block">
+          <input type="text" name="content_xpath" placeholder="请输入内容XPath" autocomplete="off" class="layui-input" value="{{ rule.content_xpath if rule else '' }}">
+        </div>
+      </div>
+      <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label">Request Headers</label>
+        <div class="layui-input-block">
+          <textarea name="request_headers" placeholder="请输入Request Headers (JSON格式或文本)" class="layui-textarea">{{ rule.request_headers if rule else '' }}</textarea>
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="layui-btn" lay-submit lay-filter="formDemo">保存</button>
+          <a href="{{ url_for('admin.collect_rules') }}" class="layui-btn layui-btn-primary">返回</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+layui.use('form', function(){
+  var form = layui.form;
+  form.render();
+});
+</script>
+{% endblock %}

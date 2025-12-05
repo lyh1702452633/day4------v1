@@ -22,7 +22,7 @@ def create_app():
     login_manager.init_app(app)
 
     with app.app_context():
-        from .models import User, Role, SystemSetting
+        from .models import User, Role, SystemSetting, CollectionRule, AIEngine
         db.create_all()
         
         # 初始化基础数据

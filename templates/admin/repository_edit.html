@@ -1,0 +1,66 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}编辑数据 - {{ site_name }}{% endblock %}
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">编辑数据（ID: {{ item.id }}）</div>
+  <div class="layui-card-body">
+    <form class="layui-form" action="{{ url_for('admin.repository_edit', id=item.id) }}" method="post" style="max-width: 900px;">
+      <div class="layui-form-item">
+        <label class="layui-form-label">关键词</label>
+        <div class="layui-input-block">
+          <input type="text" name="keyword" value="{{ item.keyword }}" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">标题</label>
+        <div class="layui-input-block">
+          <input type="text" name="title" value="{{ item.title }}" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">来源</label>
+        <div class="layui-input-block">
+          <input type="text" name="source" value="{{ item.source }}" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">封面地址</label>
+        <div class="layui-input-block">
+          <input type="text" name="cover_url" value="{{ item.cover_url }}" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">原文地址</label>
+        <div class="layui-input-block">
+          <input type="text" name="original_url" value="{{ item.original_url }}" class="layui-input" />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">概要</label>
+        <div class="layui-input-block">
+          <textarea name="summary" class="layui-textarea" style="min-height: 100px;">{{ item.summary }}</textarea>
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">深度内容</label>
+        <div class="layui-input-block">
+          <textarea name="deep_content" class="layui-textarea" style="min-height: 160px;">{{ item.deep_content }}</textarea>
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <label class="layui-form-label">标记</label>
+        <div class="layui-input-block" style="display:flex; gap:12px; align-items:center;">
+          <input type="checkbox" name="deep_collected" title="已深度采集" {% if item.deep_collected %}checked{% endif %} />
+          <input type="checkbox" name="stored" title="已入库" {% if item.stored %}checked{% endif %} />
+        </div>
+      </div>
+      <div class="layui-form-item">
+        <div class="layui-input-block">
+          <button class="layui-btn" lay-submit>保存</button>
+          <a class="layui-btn layui-btn-primary" href="{{ url_for('admin.repository_index') }}">返回</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

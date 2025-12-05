@@ -6,216 +6,46 @@
   <title>{% block title %}{{ site_name }}{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='layui/css/layui.css') }}">
   <style>
-    /* 全局浅色清新风 - 纯黑字体版 */
-    html, body {
-        height: 100%;
-        overflow: hidden; /* 全局无滚动条 */
-    }
-    
-    body, .layui-layout-body {
-        background-color: #F2F3F5; /* 浅灰背景 */
-        color: #000000; /* 纯黑字体 */
-        font-family: "SimSun", "Songti SC", serif; /* 宋体 */
-    }
-    
-    /* 顶部导航栏 */
-    .layui-layout-admin .layui-header {
-      background-color: #FFFFFF;
-      border-bottom: 1px solid #E6E6E6;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
-      height: 50px;
-      line-height: 50px;
-    }
-    
-    .layui-layout-admin .layui-logo {
-      width: 200px;
-      color: #000000; /* Logo 黑色 */
-      font-size: 16px;
-      font-weight: bold;
-      background-color: #FFFFFF;
-      box-shadow: none;
-      border-right: 1px solid #E6E6E6;
-      line-height: 50px; 
-    }
-    
-    .layui-header .layui-nav {
-        background: transparent;
-        padding: 0;
-        position: absolute;
-        right: 20px;
-        top: 0;
-    }
-
-    .layui-header .layui-nav .layui-nav-item {
-        line-height: 50px;
-    }
-
-    .layui-header .layui-nav .layui-nav-item a {
-        color: #000000; /* 导航文字纯黑 */
-        padding: 0 15px;
-    }
-    
-    .layui-header .layui-nav .layui-nav-item a:hover {
-        color: #009BFF;
-    }
-    
-    .layui-header .layui-nav-more {
-        display: none;
-    }
-
-    /* 侧边栏 */
-    .layui-side {
-      width: 200px;
-      background-color: #FFFFFF; 
-      border-right: 1px solid #E6E6E6;
-      top: 50px; 
-    }
-    
-    .layui-side.layui-bg-black {
-        background-color: #FFFFFF !important;
-    }
-    
-    .layui-nav-tree {
-        background-color: transparent;
-        width: 200px;
-    }
-    
-    .layui-nav-tree .layui-nav-item a {
-        color: #000000; /* 侧边栏文字纯黑 */
-        height: 40px;
-        line-height: 40px;
-        font-size: 13px;
-        padding-left: 20px; 
-    }
-    
-    .layui-nav-tree .layui-nav-item a i {
-        font-size: 14px;
-        margin-right: 5px;
-        color: #000000; /* 图标纯黑 */
-    }
-    
-    .layui-nav-tree .layui-nav-item a:hover {
-        background-color: #F0Faff;
-        color: #009BFF;
-    }
-    
-    .layui-nav-tree .layui-nav-child {
-        background-color: #FFFFFF !important;
-    }
-    
-    .layui-nav-tree .layui-nav-child a {
-        padding-left: 30px;
-        color: #000000; /* 子菜单纯黑 */
-    }
-
-    /* 选中菜单样式 */
-    .layui-nav-tree .layui-nav-child dd.layui-this, 
-    .layui-nav-tree .layui-nav-child dd.layui-this a, 
-    .layui-nav-tree .layui-this, 
-    .layui-nav-tree .layui-this>a, 
-    .layui-nav-tree .layui-this>a:hover {
-        background-color: #E6F7FF !important; /* 浅蓝选中背景 */
-        color: #009BFF !important;
-        border-right: 2px solid #009BFF; /* 右侧指示条 */
-        border-left: none;
-    }
-    
-    .layui-nav-itemed>a {
-        color: #000000 !important; /* 展开的一级菜单纯黑 */
-        font-weight: bold;
-    }
-
-
-    /* 内容区域 */
-    .layui-body {
-      left: 200px;
-      top: 50px; 
-      bottom: 0; 
-      background-color: #F2F3F5;
-      padding: 20px;
-      color: #000000; /* 内容区域纯黑 */
-      overflow-y: auto; 
-    }
-    
-    .layui-footer {
-      display: none;
-    }
-    
-    /* 顶部右侧用户信息 */
-    .user-info-panel {
-      display: flex;
-      align-items: center;
-      height: 50px;
-    }
-    .user-avatar {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      margin-right: 8px;
-      background-color: #E6E6E6;
-      border: 1px solid #EEE;
-    }
-    .user-name {
-        font-size: 12px;
-        margin-right: 15px;
-        color: #000000; /* 用户名纯黑 */
-    }
-    .logout-btn {
-        font-size: 12px;
-        color: #000000; /* 退出按钮纯黑 */
-        cursor: pointer;
-        padding: 2px 8px;
-        border: 1px solid #000000;
-        border-radius: 2px;
-        transition: all 0.3s;
-    }
-    .logout-btn:hover {
-        background-color: #000000;
-        color: #FFFFFF;
-        border-color: #000000;
-    }
-    
-    /* 通用卡片 */
-    .layui-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E6E6E6;
-        color: #000000; /* 卡片内容纯黑 */
-        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-    }
-    .layui-card-header {
-        border-bottom: 1px solid #E6E6E6;
-        color: #000000; /* 卡片标题纯黑 */
-        font-weight: bold;
-        font-size: 14px;
-    }
-    .layui-card-body {
-        color: #000000; /* 卡片主体纯黑 */
-    }
-    
-    /* 表格适配 */
-    .layui-table {
-        background-color: #FFFFFF;
-        color: #000000; /* 表格文字纯黑 */
-    }
-    .layui-table thead tr {
-        background-color: #FAFAFA;
-        color: #000000; /* 表头纯黑 */
-    }
-    .layui-table th, .layui-table td {
-        border-color: #E6E6E6;
-    }
-    /* 覆盖表格边框颜色 */
-    .layui-table-view {
-        border-color: #E6E6E6;
-    }
+    html, body { height: 100%; overflow: hidden; }
+    body, .layui-layout-body { background-color: #F2F3F5; color: #000000; font-family: "SimSun", "Songti SC", serif; }
+    .layui-layout-admin .layui-header { background-color: #FFFFFF; border-bottom: 1px solid #E6E6E6; box-shadow: 0 1px 4px rgba(0,0,0,0.05); height: 50px; line-height: 50px; }
+    .layui-layout-admin .layui-logo { width: 200px; color: #000000; font-size: 16px; font-weight: bold; background-color: #FFFFFF; box-shadow: none; border-right: 1px solid #E6E6E6; line-height: 50px; }
+    .layui-header .layui-nav { background: transparent; padding: 0; position: absolute; right: 20px; top: 0; }
+    .layui-header .layui-nav .layui-nav-item { line-height: 50px; }
+    .layui-header .layui-nav .layui-nav-item a { color: #000000; padding: 0 15px; }
+    .layui-header .layui-nav .layui-nav-item a:hover { color: #009BFF; }
+    .layui-side { width: 200px; background-color: #FFFFFF; border-right: 1px solid #E6E6E6; top: 50px; }
+    .layui-side.layui-bg-black { background-color: #FFFFFF !important; }
+    .layui-nav-tree { background-color: transparent; width: 200px; }
+    .layui-nav-tree .layui-nav-item a { color: #000000; height: 40px; line-height: 40px; font-size: 13px; padding-left: 20px; }
+    .layui-nav-tree .layui-nav-item a i { font-size: 14px; margin-right: 5px; color: #000000; }
+    .layui-nav-tree .layui-nav-item a:hover { background-color: #F0Faff; color: #009BFF; }
+    .layui-nav-tree .layui-nav-child { background-color: #FFFFFF !important; }
+    .layui-nav-tree .layui-nav-child a { padding-left: 30px; color: #000000; }
+    .layui-nav-tree .layui-nav-child dd.layui-this,
+    .layui-nav-tree .layui-nav-child dd.layui-this a,
+    .layui-nav-tree .layui-this,
+    .layui-nav-tree .layui-this>a,
+    .layui-nav-tree .layui-this>a:hover { background-color: #E6F7FF !important; color: #009BFF !important; border-right: 2px solid #009BFF; border-left: none; }
+    .layui-nav-itemed>a { color: #000000 !important; font-weight: bold; }
+    .layui-body { left: 200px; top: 50px; bottom: 0; background-color: #F2F3F5; padding: 20px; color: #000000; overflow-y: auto; }
+    .layui-footer { display: none; }
+    .user-info-panel { display: flex; align-items: center; height: 50px; }
+    .user-avatar { width: 24px; height: 24px; border-radius: 50%; margin-right: 8px; background-color: #E6E6E6; border: 1px solid #EEE; }
+    .user-name { font-size: 12px; margin-right: 15px; color: #000000; }
+    .logout-btn { font-size: 12px; color: #000000; cursor: pointer; padding: 2px 8px; border: 1px solid #000000; border-radius: 2px; transition: all 0.3s; }
+    .logout-btn:hover { background-color: #000000; color: #FFFFFF; border-color: #000000; }
+    .layui-card { background-color: #FFFFFF; border: 1px solid #E6E6E6; color: #000000; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .layui-card-header { border-bottom: 1px solid #E6E6E6; color: #000000; font-weight: bold; font-size: 14px; }
+    .layui-card-body { color: #000000; }
+    .layui-table { background-color: #FFFFFF; color: #000000; }
+    .layui-table thead tr { background-color: #FAFAFA; color: #000000; }
+    .layui-table th, .layui-table td { border-color: #E6E6E6; }
+    .layui-table-view { border-color: #E6E6E6; }
   </style>
-
-
-
 </head>
 <body class="layui-layout-body">
 <div class="layui-layout layui-layout-admin">
-  <!-- 顶部导航 -->
   <div class="layui-header">
     <div class="layui-logo">舆情分析系统</div>
     <ul class="layui-nav layui-layout-right">
@@ -228,10 +58,6 @@
       </li>
     </ul>
   </div>
-
-
-  
-  <!-- 侧边菜单 -->
   <div class="layui-side layui-bg-black">
     <div class="layui-side-scroll">
       <ul class="layui-nav layui-nav-tree" lay-filter="test">
@@ -248,12 +74,22 @@
         <li class="layui-nav-item {% if request.endpoint == 'admin.settings' %}layui-this{% endif %}">
           <a href="{{ url_for('admin.settings') }}">系统设置</a>
         </li>
+        <li class="layui-nav-item {% if request.endpoint == 'admin.collect_index' %}layui-this{% endif %}">
+          <a href="{{ url_for('admin.collect_index') }}">数据采集管理</a>
+        </li>
+        <li class="layui-nav-item {% if request.endpoint == 'admin.collect_rules' %}layui-this{% endif %}">
+          <a href="{{ url_for('admin.collect_rules') }}">采集规则库</a>
+        </li>
+        <li class="layui-nav-item {% if request.endpoint == 'admin.ai_engine_index' %}layui-this{% endif %}">
+          <a href="{{ url_for('admin.ai_engine_index') }}">AI引擎管理</a>
+        </li>
+        <li class="layui-nav-item {% if request.endpoint == 'admin.repository_index' %}layui-this{% endif %}">
+          <a href="{{ url_for('admin.repository_index') }}">数据仓库管理</a>
+        </li>
         {% endif %}
       </ul>
     </div>
   </div>
-  
-  <!-- 内容主体 -->
   <div class="layui-body">
     {% with messages = get_flashed_messages() %}
       {% if messages %}
@@ -262,16 +98,12 @@
         </div>
       {% endif %}
     {% endwith %}
-    
     {% block content %}{% endblock %}
   </div>
-  
-  <!-- 底部固定区域 -->
   <div class="layui-footer">
-    © 政企智能舆情分析报告生成智能体应用系统
+     政企智能舆情分析报告生成智能体应用系统
   </div>
 </div>
-
 <script src="{{ url_for('static', filename='layui/layui.js') }}"></script>
 <script>
   layui.use(['element', 'layer'], function(){
@@ -279,5 +111,6 @@
     var layer = layui.layer;
   });
 </script>
+{% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,44 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block content %}
+<div class="layui-card">
+  <div class="layui-card-header">采集规则库</div>
+  <div class="layui-card-body">
+    <div style="margin-bottom: 15px;">
+        <a href="{{ url_for('admin.collect_rule_add') }}" class="layui-btn">
+            <i class="layui-icon layui-icon-add-1"></i> 新增规则
+        </a>
+    </div>
+    
+    <table class="layui-table">
+      <thead>
+        <tr>
+          <th>站点名称</th>
+          <th>域名/标识</th>
+          <th>标题XPath</th>
+          <th>内容XPath</th>
+          <th>Request Headers</th>
+          <th>更新时间</th>
+          <th>操作</th>
+        </tr> 
+      </thead>
+      <tbody>
+        {% for rule in rules %}
+        <tr>
+          <td>{{ rule.site_name }}</td>
+          <td>{{ rule.site_identifier }}</td>
+          <td>{{ rule.title_xpath }}</td>
+          <td>{{ rule.content_xpath }}</td>
+          <td>{{ rule.request_headers|truncate(50) }}</td>
+          <td>{{ rule.updated_at }}</td>
+          <td>
+            <a href="{{ url_for('admin.collect_rule_edit', id=rule.id) }}" class="layui-btn layui-btn-normal layui-btn-xs">编辑</a>
+            <a href="{{ url_for('admin.collect_rule_delete', id=rule.id) }}" class="layui-btn layui-btn-danger layui-btn-xs" onclick="return confirm('确定删除？')">删除</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
